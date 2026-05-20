@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salepify — Free Gift Widget Redesign · All Widgets</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#7C5CFC;--p-l:#F0ECFF;--p-m:#C4B0FF;
+  --b:#2563EB;--b-l:#EFF6FF;--b-m:#93C5FD;
+  --g:#16A34A;--gd:#22C55E;--r:#EF4444;--o:#F59E0B;
+  --c1:#1A1A1A;--c2:#555;--c3:#888;--c4:#BDBDBD;
+  --c5:#E8E8E8;--c6:#F5F5F5;--c7:#FAFAFA;
+  --border:#E8E8E8;--shadow:0 16px 48px rgba(0,0,0,.13);
+  --br:14px;--brs:8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#D8D8D8;padding:0;}
+
+/* ── NAV ── */
+.nav{background:#1A1A1A;padding:13px 28px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:200;}
+.nav-logo{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.02em;}
+.nav-logo span{color:var(--p);}
+.nav-desc{font-size:11px;color:#666;margin-left:4px;}
+
+/* ── CANVAS ── */
+.canvas{padding:40px 32px 100px;display:flex;flex-direction:column;gap:60px;}
+
+/* Section header */
+.section-head{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.section-num{width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.section-title{font-size:18px;font-weight:700;color:var(--c1);}
+.section-div{flex:1;height:1px;background:#C8C8C8;}
+
+/* Widget row */
+.widget-row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;}
+.ww{display:flex;flex-direction:column;gap:10px;}
+.wt{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#999;}
+.sub-lbl{font-size:11px;color:#aaa;font-weight:600;margin-bottom:4px;}
+.mpill{display:inline-block;font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;letter-spacing:.03em;margin-bottom:6px;}
+.mpill.vp{background:var(--p-l);color:var(--p);}
+.mpill.vb{background:var(--b-l);color:var(--b);}
+
+/* ── SHARED CARD ── */
+.gc{border:1.5px solid var(--border);border-radius:var(--br);overflow:hidden;margin-bottom:10px;background:#fff;transition:border-color .2s,box-shadow .2s;}
+.gc:last-child{margin-bottom:0;}
+.gc.sp{border-color:var(--p-m);box-shadow:0 0 0 3px rgba(124,92,252,.06);}
+.gc.dp{border-color:var(--p);box-shadow:0 0 0 3px rgba(124,92,252,.1);}
+.gc.sb{border-color:var(--b-m);box-shadow:0 0 0 3px rgba(37,99,235,.06);}
+.gh{display:flex;align-items:center;gap:10px;padding:11px 12px 9px;}
+.gi{width:50px;height:50px;border-radius:8px;background:var(--c6);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;overflow:visible;}
+.gbadge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--p);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;}
+.gm{flex:1;min-width:0;}
+.gn{font-size:13px;font-weight:700;color:var(--c1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gp2{display:flex;gap:4px;margin-top:2px;align-items:center;}
+.gfree{font-size:11px;color:var(--g);font-weight:600;}
+.gorig{font-size:11px;color:var(--c4);text-decoration:line-through;}
+.gsel{font-size:11px;font-weight:700;color:var(--c4);white-space:nowrap;flex-shrink:0;}
+.gsel.sp{color:var(--p);}
+.gsel.dp{color:var(--gd);}
+.gdiv{height:1px;background:#F5F5F5;margin:0 12px;}
+
+/* Same variant toggle */
+.stog{display:flex;align-items:center;justify-content:space-between;padding:6px 12px 5px;}
+.stog-l{font-size:11px;color:var(--c3);font-weight:500;}
+.sw-pair{display:flex;align-items:center;gap:5px;}
+.swtx{font-size:10px;color:var(--c4);transition:.15s;}
+.swtx.on{color:var(--p);font-weight:600;}
+.sw{width:30px;height:17px;border-radius:9px;background:var(--c5);position:relative;cursor:pointer;transition:.2s;flex-shrink:0;}
+.sw.on{background:var(--p);}
+.sw::after{content:'';width:13px;height:13px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.sw.on::after{left:15px;}
+
+/* Slots */
+.sl-wrap{padding:5px 12px 10px;display:flex;flex-direction:column;gap:5px;}
+.sl-row{display:flex;align-items:center;gap:6px;}
+.sl-ind{width:7px;height:7px;border-radius:50%;background:var(--c5);flex-shrink:0;transition:.2s;}
+.sl-ind.p{background:var(--p-m);}
+.sl-ind.d{background:var(--gd);}
+.sl-sels{display:flex;gap:5px;flex:1;}
+
+/* Dropdowns */
+.ds{flex:1;padding:6px 22px 6px 8px;border:1.5px solid var(--c5);border-radius:7px;font-size:12px;color:var(--c1);background:#fff;cursor:pointer;appearance:none;font-family:'DM Sans',sans-serif;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;min-width:0;transition:.15s;}
+.ds:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 2px rgba(124,92,252,.1);}
+.ds.fp{border-color:var(--p-m);background:#FAFAFF;}
+.ds.fb{border-color:var(--b-m);background:#F0F7FF;}
+
+/* Mode B confirmed rows */
+.cl{background:#F8FFF9;border-top:1px solid #DCFCE7;}
+.cr{display:flex;align-items:center;gap:7px;padding:7px 12px;border-bottom:1px solid #DCFCE7;animation:si .15s ease;}
+@keyframes si{from{opacity:0;transform:translateY(-3px);}to{opacity:1;transform:none;}}
+.cr:last-child{border-bottom:none;}
+.cdot{width:6px;height:6px;border-radius:50%;background:var(--gd);flex-shrink:0;}
+.cn{font-size:12px;font-weight:600;color:var(--c1);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cfr{font-size:10px;color:var(--g);margin-left:3px;}
+.sp2{display:flex;align-items:center;border:1.5px solid var(--c5);border-radius:6px;overflow:hidden;flex-shrink:0;}
+.sb2{width:24px;height:22px;border:none;background:var(--c7);cursor:pointer;font-size:12px;color:var(--c2);display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;user-select:none;transition:.1s;}
+.sb2:hover:not(:disabled){background:var(--c5);}
+.sv2{width:24px;text-align:center;font-size:11px;font-weight:700;color:var(--c1);border-left:1.5px solid var(--c5);border-right:1.5px solid var(--c5);background:#fff;}
+.rb{width:18px;height:18px;border:none;background:none;cursor:pointer;color:var(--c4);font-size:11px;border-radius:3px;display:flex;align-items:center;justify-content:center;transition:.12s;flex-shrink:0;}
+.rb:hover{color:var(--r);background:#FEF2F2;}
+
+/* Add area */
+.aa{padding:8px 12px 10px;display:flex;flex-direction:column;gap:6px;}
+.aa-row{display:flex;align-items:center;gap:6px;}
+.aa-ind{width:7px;height:7px;border-radius:50%;background:var(--c5);flex-shrink:0;transition:.2s;}
+.aa-ind.p{background:var(--b-m);}
+.aa-ind.d{background:var(--b);}
+.aa-sels{display:flex;gap:5px;flex:1;}
+.ba{padding:6px 13px;background:var(--c1);color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.15s;}
+.ba:hover{background:#333;}
+.ba:disabled{background:var(--c5);color:var(--c4);cursor:not-allowed;}
+
+/* Footer */
+.pf{padding:11px 15px;border-top:1px solid #F0F0F0;background:#fff;}
+.pftog{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+.pfcb{width:14px;height:14px;border:1.5px solid #C9CCCF;border-radius:3px;flex-shrink:0;cursor:pointer;background:#fff;display:flex;align-items:center;justify-content:center;transition:.15s;font-size:9px;}
+.pfcb.ck{background:var(--gd);border-color:var(--gd);color:#fff;}
+.pflbl{font-size:12px;color:var(--c2);cursor:pointer;user-select:none;}
+.clm{width:100%;padding:10px;color:#fff;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.15s;}
+.clm.vp{background:var(--p);}
+.clm.vp:hover{background:#6B48F5;}
+.clm.vb{background:var(--b);}
+.clm.vb:hover{background:#1D4ED8;}
+
+.scroll{max-height:340px;overflow-y:auto;padding:10px 12px 12px;}
+.scroll::-webkit-scrollbar{width:3px;}
+.scroll::-webkit-scrollbar-thumb{background:var(--c5);}
+
+/* ── 1. POPUP ── */
+.popup{width:390px;background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;flex-shrink:0;}
+.pop-h{padding:14px 15px 12px;border-bottom:1px solid #F0F0F0;display:flex;align-items:flex-start;gap:10px;}
+.pop-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.pop-icon.vp{background:var(--p-l);}
+.pop-icon.vb{background:var(--b-l);}
+.pop-title{font-size:13px;font-weight:700;color:var(--c1);line-height:1.35;}
+.pop-sub{font-size:11px;color:var(--c3);margin-top:2px;}
+.pop-close{width:22px;height:22px;border:none;background:none;font-size:16px;color:var(--c4);cursor:pointer;margin-left:auto;flex-shrink:0;border-radius:4px;display:flex;align-items:center;justify-content:center;}
+.timer{background:#FFFAED;border-bottom:1px solid #FDEDB0;padding:7px 15px;display:flex;align-items:center;gap:6px;font-size:11px;color:#8A6000;font-weight:500;}
+.tdot{width:6px;height:6px;border-radius:50%;background:#F5A623;flex-shrink:0;animation:blink 1.4s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* ── 2. PROGRESS BAR ── */
+.pbw{width:390px;background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;}
+.pb-head{padding:13px 15px 10px;}
+.pb-cond{font-size:11px;color:var(--c3);margin-bottom:6px;display:flex;align-items:center;gap:5px;}
+.pb-title{font-size:14px;font-weight:700;color:var(--c1);margin-bottom:9px;}
+.pb-title span{color:var(--g);}
+.pb-track{height:5px;background:var(--c5);border-radius:3px;overflow:hidden;margin-bottom:4px;}
+.pb-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#9F7AFF,var(--p));}
+.pb-steps{display:flex;justify-content:space-between;margin-bottom:9px;}
+.pb-step{font-size:10px;color:var(--c3);}
+.pb-step.done{color:var(--p);font-weight:600;}
+.pb-badge{display:inline-flex;align-items:center;gap:4px;background:var(--p-l);border:1px solid var(--p-m);border-radius:5px;padding:3px 9px;font-size:11px;font-weight:600;color:var(--p);}
+.pb-footer{padding:10px 15px;border-top:1px solid #F0F0F0;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+
+/* ── 3. EMBED ── */
+.embedw{width:480px;background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;}
+.embed-head{padding:13px 15px 11px;border-bottom:1px solid #F0F0F0;display:flex;align-items:center;justify-content:space-between;}
+.embed-title{font-size:14px;font-weight:700;color:var(--c1);}
+.embed-sub{font-size:11px;color:var(--c3);margin-top:2px;}
+.embed-cnt{font-size:12px;font-weight:700;color:var(--p);}
+.embed-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 13px 13px;}
+.egc{border:1.5px solid var(--border);border-radius:11px;overflow:hidden;background:#fff;transition:border-color .2s,box-shadow .2s;}
+.egc.sp{border-color:var(--p-m);box-shadow:0 0 0 3px rgba(124,92,252,.06);}
+.egc.dp{border-color:var(--p);box-shadow:0 0 0 3px rgba(124,92,252,.1);}
+.egc.sb{border-color:var(--b-m);}
+.egi-wrap{position:relative;width:100%;padding-top:70%;background:var(--c6);overflow:hidden;}
+.egi-wrap span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:30px;}
+.eg-stock-badge{position:absolute;top:7px;right:7px;min-width:19px;height:19px;padding:0 4px;border-radius:9px;background:var(--p);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;}
+.eg-sel-badge{position:absolute;top:7px;left:7px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12);}
+.eg-sel-badge.vp{color:var(--p);}
+.eg-sel-badge.vg{color:var(--gd);}
+.eg-info{padding:8px 9px 9px;}
+.eg-name{font-size:12px;font-weight:700;color:var(--c1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.eg-price{display:flex;gap:4px;margin-top:2px;margin-bottom:7px;}
+.eg-free{font-size:11px;color:var(--g);font-weight:600;}
+.eg-orig{font-size:11px;color:var(--c4);text-decoration:line-through;}
+.eg-add-btn{width:100%;padding:6px;background:var(--c1);color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:4px;}
+.eg-add-btn:hover{background:#333;}
+.eg-add-btn:disabled{background:var(--c5);color:var(--c4);cursor:not-allowed;}
+.eg-conf{background:#F8FFF9;border-radius:5px;overflow:hidden;margin-bottom:4px;}
+.eg-cr{display:flex;align-items:center;gap:4px;padding:4px 7px;border-bottom:1px solid #DCFCE7;}
+.eg-cr:last-child{border-bottom:none;}
+.eg-cdot{width:5px;height:5px;border-radius:50%;background:var(--gd);flex-shrink:0;}
+.eg-cn{font-size:10px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c1);}
+.eg-sp{display:flex;align-items:center;border:1.5px solid var(--c5);border-radius:4px;overflow:hidden;}
+.eg-sb{width:18px;height:17px;border:none;background:var(--c7);cursor:pointer;font-size:11px;color:var(--c2);display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;user-select:none;}
+.eg-sv{width:18px;text-align:center;font-size:10px;font-weight:700;color:var(--c1);border-left:1.5px solid var(--c5);border-right:1.5px solid var(--c5);background:#fff;}
+.eg-rb{width:14px;height:14px;border:none;background:none;cursor:pointer;color:var(--c4);font-size:10px;display:flex;align-items:center;justify-content:center;}
+.eg-rb:hover{color:var(--r);}
+.embed-footer{padding:10px 15px;border-top:1px solid #F0F0F0;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+
+/* ── 4. GIFT DISCOUNT ── */
+.gd-bar-wrap{width:420px;background:#fff;border-radius:11px;box-shadow:0 4px 18px rgba(0,0,0,.09);overflow:hidden;}
+.gd-bar-inner{padding:11px 14px;display:flex;align-items:center;gap:10px;}
+.gd-bar-info{flex:1;}
+.gd-bar-title{font-size:13px;font-weight:700;color:var(--c1);}
+.gd-bar-sub{font-size:11px;color:var(--c3);margin-top:1px;}
+.gd-bar-track{height:5px;background:var(--c5);border-radius:3px;overflow:hidden;margin-top:5px;}
+.gd-bar-fill{height:100%;background:linear-gradient(90deg,#9F7AFF,var(--p));border-radius:3px;}
+.gd-bar-lbl{font-size:10px;color:var(--c3);margin-top:2px;}
+.gd-bar-btn{padding:7px 12px;background:var(--p);color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0;}
+.gd-shell{width:390px;background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;}
+.disc-strip{background:#FFF7ED;border-bottom:1px solid #FDE8C8;padding:7px 15px;display:flex;align-items:center;gap:7px;font-size:11px;color:#92400E;font-weight:500;}
+.disc-badge{background:var(--o);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;flex-shrink:0;}
+
+/* ── 5. TODAY OFFER ── */
+.to-panel{width:360px;background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;position:relative;}
+.to-tab{position:absolute;right:-35px;top:50%;transform:translateY(-50%);background:var(--c1);color:#fff;font-size:10px;font-weight:700;padding:9px 7px;border-radius:0 7px 7px 0;writing-mode:vertical-rl;letter-spacing:.05em;cursor:pointer;}
+.to-head{padding:11px 14px 9px;border-bottom:1px solid #F0F0F0;display:flex;align-items:center;gap:7px;}
+.to-head-icon{font-size:14px;}
+.to-head-title{font-size:13px;font-weight:700;color:var(--c1);flex:1;}
+.to-close{width:20px;height:20px;border:none;background:none;font-size:15px;color:var(--c4);cursor:pointer;border-radius:3px;display:flex;align-items:center;justify-content:center;}
+.to-offer{border-bottom:1px solid #F5F5F5;padding:10px 12px;}
+.to-offer:last-child{border-bottom:none;}
+.to-offer-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;}
+.to-name{font-size:12px;font-weight:700;color:var(--c1);}
+.to-sub{font-size:10px;color:var(--c3);margin-top:1px;}
+.to-timer{font-size:10px;color:var(--r);font-weight:600;margin-top:2px;}
+.to-badge-free{font-size:10px;font-weight:700;background:#F0FDF4;color:var(--g);border:1px solid #BBF7D0;padding:2px 6px;border-radius:4px;flex-shrink:0;}
+.to-claim-row{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+.to-claim-btn{flex:1;padding:6px 9px;background:var(--c1);color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.to-cnt{font-size:11px;font-weight:700;color:var(--c3);}
+/* compact gift cards for TO/VD */
+.cgc{border:1.5px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:7px;background:#fff;transition:border-color .2s,box-shadow .2s;}
+.cgc:last-child{margin-bottom:0;}
+.cgc.sp{border-color:var(--p-m);}
+.cgc.dp{border-color:var(--p);box-shadow:0 0 0 2px rgba(124,92,252,.08);}
+.cgc.sb{border-color:var(--b-m);}
+.cgh{display:flex;align-items:center;gap:8px;padding:8px 10px 7px;}
+.cgi{width:40px;height:40px;border-radius:7px;background:var(--c6);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;position:relative;overflow:visible;}
+.cgbadge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;background:var(--p);color:#fff;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;}
+.cgsel{font-size:10px;font-weight:700;color:var(--c4);}
+.cgsel.sp{color:var(--p);}
+.cgsel.dp{color:var(--gd);}
+.cgdiv{height:1px;background:#F5F5F5;margin:0 10px;}
+.cg-stog{display:flex;align-items:center;justify-content:space-between;padding:5px 10px 4px;}
+.cg-stog-l{font-size:10px;color:var(--c3);}
+.cg-slots{padding:4px 10px 8px;display:flex;flex-direction:column;gap:4px;}
+.cg-srow{display:flex;align-items:center;gap:5px;}
+.cg-sind{width:6px;height:6px;border-radius:50%;background:var(--c5);flex-shrink:0;transition:.2s;}
+.cg-sind.p{background:var(--p-m);}
+.cg-sind.d{background:var(--gd);}
+.cg-ssels{display:flex;gap:4px;flex:1;}
+.cds{flex:1;padding:5px 18px 5px 7px;border:1.5px solid var(--c5);border-radius:6px;font-size:11px;color:var(--c1);background:#fff;cursor:pointer;appearance:none;font-family:'DM Sans',sans-serif;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 24 24' fill='none' stroke='%23aaa' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 5px center;min-width:0;transition:.15s;}
+.cds:focus{outline:none;border-color:var(--p);}
+.cds.fp{border-color:var(--p-m);background:#FAFAFF;}
+.cds.fb{border-color:var(--b-m);background:#F0F7FF;}
+/* compact add area */
+.caa{padding:5px 10px 8px;display:flex;flex-direction:column;gap:5px;}
+.caa-row{display:flex;align-items:center;gap:5px;}
+.caa-ind{width:6px;height:6px;border-radius:50%;background:var(--c5);flex-shrink:0;transition:.2s;}
+.caa-ind.p{background:var(--b-m);}
+.caa-ind.d{background:var(--b);}
+.caa-sels{display:flex;gap:4px;flex:1;}
+.cba{padding:5px 10px;background:var(--c1);color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.cba:disabled{background:var(--c5);color:var(--c4);cursor:not-allowed;}
+.ccl{background:#F8FFF9;border-top:1px solid #DCFCE7;}
+.ccr{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid #DCFCE7;animation:si .15s ease;}
+.ccr:last-child{border-bottom:none;}
+.ccdot{width:5px;height:5px;border-radius:50%;background:var(--gd);flex-shrink:0;}
+.ccn{font-size:11px;font-weight:600;color:var(--c1);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ccfr{font-size:9px;color:var(--g);margin-left:2px;}
+.csp{display:flex;align-items:center;border:1.5px solid var(--c5);border-radius:5px;overflow:hidden;flex-shrink:0;}
+.csb{width:20px;height:18px;border:none;background:var(--c7);cursor:pointer;font-size:11px;color:var(--c2);display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;user-select:none;}
+.csv{width:20px;text-align:center;font-size:10px;font-weight:700;color:var(--c1);border-left:1.5px solid var(--c5);border-right:1.5px solid var(--c5);background:#fff;}
+.crb{width:16px;height:16px;border:none;background:none;cursor:pointer;color:var(--c4);font-size:10px;border-radius:3px;display:flex;align-items:center;justify-content:center;transition:.12s;flex-shrink:0;}
+.crb:hover{color:var(--r);}
+
+/* ── 6. VOLUME DISCOUNT ── */
+.vdw{width:420px;background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;}
+.vd-head{padding:13px 15px 11px;border-bottom:1px solid #F0F0F0;}
+.vd-title{font-size:15px;font-weight:700;color:var(--c1);}
+.vd-tier{border:1.5px solid var(--border);border-radius:11px;overflow:hidden;margin:11px 13px 0;}
+.vd-tier.act-p{border-color:var(--p);box-shadow:0 0 0 3px rgba(124,92,252,.08);}
+.vd-tier.act-b{border-color:var(--b);box-shadow:0 0 0 3px rgba(37,99,235,.08);}
+.vd-th{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--c7);border-bottom:1px solid var(--border);}
+.vd-th.act-p{background:var(--p-l);border-color:var(--p-m);}
+.vd-th.act-b{background:var(--b-l);border-color:var(--b-m);}
+.vd-tlbl{font-size:13px;font-weight:700;color:var(--c1);}
+.vd-tprice{font-size:13px;font-weight:700;margin-left:auto;}
+.vd-tprice.vp{color:var(--p);}
+.vd-tprice.vb{color:var(--b);}
+.vd-tbadge{font-size:10px;font-weight:700;color:#fff;padding:2px 7px;border-radius:5px;display:flex;align-items:center;gap:3px;}
+.vd-tbadge.vp{background:var(--p);}
+.vd-tbadge.vb{background:var(--b);}
+.vd-gift-sec{padding:9px 12px 11px;}
+.vd-gift-lbl{font-size:11px;font-weight:700;color:var(--c3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;}
+.vd-footer{padding:10px 15px;border-top:1px solid #F0F0F0;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <span class="nav-logo">Sale<span>pify</span></span>
+  <span class="nav-desc">Free Gift Redesign · All Widgets · 6 components × 2 modes</span>
+</div>
+
+<div class="canvas">
+
+<!-- ══════════════════════════════════════
+     SECTION 1 — POPUP WIDGET
+══════════════════════════════════════ -->
+<div>
+  <div class="section-head">
+    <div class="section-num">1</div>
+    <div class="section-title">Popup Widget</div>
+    <div class="section-div"></div>
+  </div>
+  <div class="widget-row">
+
+    <!-- Popup Mode A -->
+    <div class="ww">
+      <div class="wt">Popup Widget</div>
+      <div class="mpill vp">Mode A — Fixed Quantity</div>
+      <div class="popup">
+        <div class="pop-h"><div class="pop-icon vp">🎁</div><div><div class="pop-title">Congrats! Your cart is eligible for reward</div><div class="pop-sub">Claim now before they're gone</div></div><button class="pop-close">×</button></div>
+        <div class="timer"><div class="tdot"></div>Hurry! 2 days 2h 3m remaining</div>
+        <div class="scroll">
+          <div class="gc" id="p1a-sb"><div class="gh"><div class="gi">🏂<div class="gbadge">×2</div></div><div class="gm"><div class="gn">Snowboard Pro X</div><div class="gp2"><span class="gfree">Free</span><span class="gorig">$299.99</span></div></div><span class="gsel" id="p1a-sel-sb">0/2</span></div><div class="gdiv"></div><div class="stog"><span class="stog-l">Same variant for all slots</span><div class="sw-pair"><span class="swtx" id="p1a-swt-sb">Off</span><div class="sw" id="p1a-sw-sb" onclick="A1.sameToggle('p1a','sb',2)"></div></div></div><div class="sl-wrap" id="p1a-slots-sb"><div class="sl-row"><div class="sl-ind" id="p1a-ind-sb-0"></div><div class="sl-sels"><select class="ds" id="p1a-sb-0-c" onchange="A1.chg('p1a','sb',0)"><option value="">Color</option><option>Black</option><option>Purple</option><option>Red</option></select><select class="ds" id="p1a-sb-0-s" onchange="A1.chg('p1a','sb',0)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><div class="sl-row" id="p1a-row-sb-1"><div class="sl-ind" id="p1a-ind-sb-1"></div><div class="sl-sels"><select class="ds" id="p1a-sb-1-c" onchange="A1.chg('p1a','sb',1)"><option value="">Color</option><option>Black</option><option>Purple</option><option>Red</option></select><select class="ds" id="p1a-sb-1-s" onchange="A1.chg('p1a','sb',1)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div></div></div>
+          <div class="gc" id="p1a-gc"><div class="gh"><div class="gi">🎟️<div class="gbadge">×3</div></div><div class="gm"><div class="gn">Gift Card – $25</div><div class="gp2"><span class="gfree">Free</span><span class="gorig">$25.00</span></div></div><span class="gsel" id="p1a-sel-gc">0/3</span></div><div class="gdiv"></div><div class="stog"><span class="stog-l">Same variant for all slots</span><div class="sw-pair"><span class="swtx" id="p1a-swt-gc">Off</span><div class="sw" id="p1a-sw-gc" onclick="A1.sameToggle('p1a','gc',3)"></div></div></div><div class="sl-wrap" id="p1a-slots-gc"><div class="sl-row"><div class="sl-ind" id="p1a-ind-gc-0"></div><div class="sl-sels"><select class="ds" id="p1a-gc-0-c" onchange="A1.chg('p1a','gc',0)"><option value="">Color</option><option>Gold</option><option>Silver</option></select><select class="ds" id="p1a-gc-0-t" onchange="A1.chg('p1a','gc',0)"><option value="">Type</option><option>Physical</option><option>Digital</option></select></div></div><div class="sl-row" id="p1a-row-gc-1"><div class="sl-ind" id="p1a-ind-gc-1"></div><div class="sl-sels"><select class="ds" id="p1a-gc-1-c" onchange="A1.chg('p1a','gc',1)"><option value="">Color</option><option>Gold</option><option>Silver</option></select><select class="ds" id="p1a-gc-1-t" onchange="A1.chg('p1a','gc',1)"><option value="">Type</option><option>Physical</option><option>Digital</option></select></div></div><div class="sl-row" id="p1a-row-gc-2"><div class="sl-ind" id="p1a-ind-gc-2"></div><div class="sl-sels"><select class="ds" id="p1a-gc-2-c" onchange="A1.chg('p1a','gc',2)"><option value="">Color</option><option>Gold</option><option>Silver</option></select><select class="ds" id="p1a-gc-2-t" onchange="A1.chg('p1a','gc',2)"><option value="">Type</option><option>Physical</option><option>Digital</option></select></div></div></div></div>
+        </div>
+        <div class="pf"><div class="pftog"><div class="pfcb" onclick="pfck(this)"></div><span class="pflbl">Do not show this again</span></div><button class="clm vp" id="p1a-claim">Claim to cart (0/5)</button></div>
+      </div>
+    </div>
+
+    <!-- Popup Mode B -->
+    <div class="ww">
+      <div class="wt">&nbsp;</div>
+      <div class="mpill vb">Mode B — Customer Choose</div>
+      <div class="popup">
+        <div class="pop-h"><div class="pop-icon vb">🎁</div><div><div class="pop-title">You can choose any 6 rewards</div><div class="pop-sub">Pick your favorites from the list below</div></div><button class="pop-close">×</button></div>
+        <div class="scroll">
+          <div class="gc" id="p1b-sb"><div class="gh"><div class="gi">🏂</div><div class="gm"><div class="gn">Snowboard Pro X</div><div class="gp2"><span class="gfree">Free</span><span class="gorig">$299.99</span></div></div></div><div id="p1b-rows-sb"></div><div class="aa"><div class="aa-row"><div class="aa-ind" id="p1b-nd-sb"></div><div class="aa-sels" style="flex:1;"><select class="ds" id="p1b-sb-c" onchange="B1.mark('p1b','sb')"><option value="">Color</option><option>Black</option><option>Purple</option><option>Red</option></select><select class="ds" id="p1b-sb-s" onchange="B1.mark('p1b','sb')"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><div><button class="ba" id="p1b-btn-sb" onclick="B1.add('p1b','sb')">Add variant</button></div></div></div>
+          <div class="gc" id="p1b-gc"><div class="gh"><div class="gi">🎟️</div><div class="gm"><div class="gn">Gift Card – $25</div><div class="gp2"><span class="gfree">Free</span><span class="gorig">$25.00</span></div></div></div><div id="p1b-rows-gc"></div><div class="aa"><div class="aa-row"><div class="aa-ind" id="p1b-nd-gc"></div><div class="aa-sels" style="flex:1;"><select class="ds" id="p1b-gc-c" onchange="B1.mark('p1b','gc')"><option value="">Color</option><option>Gold</option><option>Silver</option></select><select class="ds" id="p1b-gc-t" onchange="B1.mark('p1b','gc')"><option value="">Type</option><option>Physical</option><option>Digital</option></select></div></div><div><button class="ba" id="p1b-btn-gc" onclick="B1.add('p1b','gc')">Add variant</button></div></div></div>
+          <div class="gc" id="p1b-hm"><div class="gh"><div class="gi">⛷️</div><div class="gm"><div class="gn">Ski Helmet Pro</div><div class="gp2"><span class="gfree">Free</span><span class="gorig">$89.99</span></div></div></div><div id="p1b-rows-hm"></div><div class="aa"><div class="aa-row"><div class="aa-ind" id="p1b-nd-hm"></div><div class="aa-sels" style="flex:1;"><select class="ds" id="p1b-hm-c" onchange="B1.mark('p1b','hm')"><option value="">Color</option><option>White</option><option>Black</option></select><select class="ds" id="p1b-hm-s" onchange="B1.mark('p1b','hm')"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><div><button class="ba" id="p1b-btn-hm" onclick="B1.add('p1b','hm')">Add variant</button></div></div></div>
+        </div>
+        <div class="pf"><div class="pftog"><div class="pfcb" onclick="pfck(this)"></div><span class="pflbl">Do not show this again</span></div><button class="clm vb" id="p1b-confirm">Confirm (0/6)</button></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 2 — PROGRESS BAR
+══════════════════════════════════════ -->
+<div>
+  <div class="section-head"><div class="section-num">2</div><div class="section-title">Progress Bar Widget</div><div class="section-div"></div></div>
+  <div class="widget-row">
+    <!-- PB Mode A -->
+    <div class="ww">
+      <div class="wt">Progress Bar</div>
+      <div class="mpill vp">Mode A — Fixed Quantity</div>
+      <div class="pbw">
+        <div class="pb-head"><div class="pb-cond">🛒 Spend $150 of this product</div><div class="pb-title">Congrats! <span>Claim your reward now</span></div><div class="pb-track"><div class="pb-fill" style="width:100%"></div></div><div class="pb-steps"><span class="pb-step done">$0</span><span class="pb-step done">$50</span><span class="pb-step done">$100</span><span class="pb-step done">$150 ✓</span></div><div class="pb-badge" style="margin-top:2px;">🎁 Special Reward Available!</div></div>
+        <div class="scroll">
+          <div class="gc" id="pb2a-sb"><div class="gh"><div class="gi">🏂<div class="gbadge">×2</div></div><div class="gm"><div class="gn">Snowboard Pro X</div><div class="gp2"><span class="gfree">Free</span><span class="gorig">$299.99</span></div></div><span class="gsel" id="pb2a-sel-sb">0/2</span></div><div class="gdiv"></div><div class="stog"><span class="stog-l">Same variant for all slots</span><div class="sw-pair"><span class="swtx" id="pb2a-swt-sb">Off</span><div class="sw" id="pb2a-sw-sb" onclick="A2.sameToggle('pb2a','sb',2)"></div></div></div><div class="sl-wrap" id="pb2a-slots-sb"><div class="sl-row"><div class="sl-ind" id="pb2a-ind-sb-0"></div><div class="sl-sels"><select class="ds" id="pb2a-sb-0-c" onchange="A2.chg('pb2a','sb',0)"><option value="">Color</option><option>Black</option><option>Purple</option></select><select class="ds" id="pb2a-sb-0-s" onchange="A2.chg('pb2a','sb',0)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><div class="sl-row" id="pb2a-row-sb-1"><div class="sl-ind" id="pb2a-ind-sb-1"></div><div class="sl-sels"><select class="ds" id="pb2a-sb-1-c" onchange="A2.chg('pb2a','sb',1)"><option value="">Color</option><option>Black</option><option>Purple</option></select><select class="ds" id="pb2a-sb-1-s" onchange="A2.chg('pb2a','sb',1)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div></div></div>
+          <div class="gc" id="pb2a-jk"><div class="gh"><div class="gi">🧥<div class="gbadge">×1</div></div><div class="gm"><div class="gn">Winter Jacket</div><div class="gp2"><span class="gfree">Free</span><span class="gorig">$189.99</span></div></div><span class="gsel" id="pb2a-sel-jk">0/1</span></div><div class="gdiv"></div><div class="sl-wrap" id="pb2a-slots-jk" style="padding-top:9px;"><div class="sl-row"><div class="sl-ind" id="pb2a-ind-jk-0"></div><div class="sl-sels"><select class="ds" id="pb2a-jk-0-c" onchange="A2.chg('pb2a','jk',0)"><option value="">Color</option><option>Navy</option><option>Black</option></select><select class="ds" id="pb2a-jk-0-s" onchange="A2.chg('pb2a','jk',0)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div></div></div>
+        </div>
+        <div class="pb-footer"><div class="pftog" style="margin-bottom:0;"><div class="pfcb" onclick="pfck(this)"></div><span class="pflbl">Do not show this again</span></div><button class="clm vp" style="width:auto;padding:8px 14px;font-size:12px;" id="pb2a-claim">Claim offer (0/3)</button></div>
+      </div>
+    </div>
+    <!-- PB Mode B -->
+    <div class="ww">
+      <div class="wt">&nbsp;</div>
+      <div class="mpill vb">Mode B — Customer Choose</div>
+      <div class="pbw">
+        <div class="pb-head"><div class="pb-cond">🛒 Spend $150 of this product</div><div class="pb-title">Congrats! <span>Claim your reward now</span></div><div class="pb-track"><div class="pb-fill" style="width:100%"></div></div><div class="pb-steps"><span class="pb-step done">$0</span><span class="pb-step done">$50</span><span class="pb-step done">$100</span><span class="pb-step done">$150 ✓</span></div><div class="pb-badge" style="margin-top:2px;">🎁 Special Reward Available!</div></div>
+        <div class="scroll">
+          <div class="gc" id="pb2b-sb"><div class="gh"><div class="gi">🏂</div><div class="gm"><div class="gn">Snowboard Pro X</div><div class="gp2"><span class="gfree">Free</span><span class="gorig">$299.99</span></div></div></div><div id="pb2b-rows-sb"></div><div class="aa"><div class="aa-row"><div class="aa-ind" id="pb2b-nd-sb"></div><div class="aa-sels" style="flex:1;"><select class="ds" id="pb2b-sb-c" onchange="B2.mark('pb2b','sb')"><option value="">Color</option><option>Black</option><option>Purple</option></select><select class="ds" id="pb2b-sb-s" onchange="B2.mark('pb2b','sb')"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><div><button class="ba" id="pb2b-btn-sb" onclick="B2.add('pb2b','sb')">Add variant</button></div></div></div>
+          <div class="gc" id="pb2b-jk"><div class="gh"><div class="gi">🧥</div><div class="gm"><div class="gn">Winter Jacket</div><div class="gp2"><span class="gfree">Free</span><span class="gorig">$189.99</span></div></div></div><div id="pb2b-rows-jk"></div><div class="aa"><div class="aa-row"><div class="aa-ind" id="pb2b-nd-jk"></div><div class="aa-sels" style="flex:1;"><select class="ds" id="pb2b-jk-c" onchange="B2.mark('pb2b','jk')"><option value="">Color</option><option>Navy</option><option>Black</option></select><select class="ds" id="pb2b-jk-s" onchange="B2.mark('pb2b','jk')"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><div><button class="ba" id="pb2b-btn-jk" onclick="B2.add('pb2b','jk')">Add variant</button></div></div></div>
+        </div>
+        <div class="pb-footer"><div class="pftog" style="margin-bottom:0;"><div class="pfcb" onclick="pfck(this)"></div><span class="pflbl">Do not show this again</span></div><button class="clm vb" style="width:auto;padding:8px 14px;font-size:12px;" id="pb2b-confirm">Confirm (0/4)</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 3 — EMBED (PRODUCT PAGE)
+══════════════════════════════════════ -->
+<div>
+  <div class="section-head"><div class="section-num">3</div><div class="section-title">Embed Widget — Product Page</div><div class="section-div"></div></div>
+  <div class="widget-row">
+    <!-- Embed Mode A -->
+    <div class="ww">
+      <div class="wt">Embed Widget</div>
+      <div class="mpill vp">Mode A — Fixed Quantity</div>
+      <div class="embedw">
+        <div class="embed-head"><div><div class="embed-title">🎁 Buy 2 products of following list</div><div class="embed-sub">Choose your free gifts</div></div><span class="embed-cnt" id="e3a-cnt">Selected 0/4</span></div>
+        <div class="embed-grid">
+          <div class="egc" id="e3a-sb"><div class="egi-wrap"><span>🏂</span><div class="eg-stock-badge">×2</div><div class="eg-sel-badge vp" id="e3a-sbadge-sb">0/2</div></div><div class="eg-info"><div class="eg-name">Snowboard Pro X</div><div class="eg-price"><span class="eg-free">Free</span><span class="eg-orig">$299.99</span></div><div class="stog" style="padding:0 0 5px;"><span class="stog-l" style="font-size:10px;">Same for all</span><div class="sw-pair"><div class="sw" style="width:26px;height:15px;" id="e3a-sw-sb" onclick="A3.sameToggle('e3a','sb',2)"></div></div></div><div id="e3a-slots-sb"><div class="sl-row" style="margin-bottom:4px;"><div class="sl-ind" id="e3a-ind-sb-0"></div><div class="sl-sels"><select class="ds" style="font-size:11px;padding:5px 19px 5px 7px;" id="e3a-sb-0-c" onchange="A3.chg('e3a','sb',0)"><option value="">Color</option><option>Black</option><option>Purple</option></select><select class="ds" style="font-size:11px;padding:5px 19px 5px 7px;" id="e3a-sb-0-s" onchange="A3.chg('e3a','sb',0)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><div class="sl-row" id="e3a-row-sb-1"><div class="sl-ind" id="e3a-ind-sb-1"></div><div class="sl-sels"><select class="ds" style="font-size:11px;padding:5px 19px 5px 7px;" id="e3a-sb-1-c" onchange="A3.chg('e3a','sb',1)"><option value="">Color</option><option>Black</option><option>Purple</option></select><select class="ds" style="font-size:11px;padding:5px 19px 5px 7px;" id="e3a-sb-1-s" onchange="A3.chg('e3a','sb',1)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div></div></div></div>
+          <div class="egc" id="e3a-jk"><div class="egi-wrap"><span>🧥</span><div class="eg-stock-badge">×2</div><div class="eg-sel-badge vp" id="e3a-sbadge-jk">0/2</div></div><div class="eg-info"><div class="eg-name">Winter Jacket</div><div class="eg-price"><span class="eg-free">Free</span><span class="eg-orig">$189.99</span></div><div class="stog" style="padding:0 0 5px;"><span class="stog-l" style="font-size:10px;">Same for all</span><div class="sw-pair"><div class="sw" style="width:26px;height:15px;" id="e3a-sw-jk" onclick="A3.sameToggle('e3a','jk',2)"></div></div></div><div id="e3a-slots-jk"><div class="sl-row" style="margin-bottom:4px;"><div class="sl-ind" id="e3a-ind-jk-0"></div><div class="sl-sels"><select class="ds" style="font-size:11px;padding:5px 19px 5px 7px;" id="e3a-jk-0-c" onchange="A3.chg('e3a','jk',0)"><option value="">Color</option><option>Navy</option><option>Black</option></select><select class="ds" style="font-size:11px;padding:5px 19px 5px 7px;" id="e3a-jk-0-s" onchange="A3.chg('e3a','jk',0)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><div class="sl-row" id="e3a-row-jk-1"><div class="sl-ind" id="e3a-ind-jk-1"></div><div class="sl-sels"><select class="ds" style="font-size:11px;padding:5px 19px 5px 7px;" id="e3a-jk-1-c" onchange="A3.chg('e3a','jk',1)"><option value="">Color</option><option>Navy</option><option>Black</option></select><select class="ds" style="font-size:11px;padding:5px 19px 5px 7px;" id="e3a-jk-1-s" onchange="A3.chg('e3a','jk',1)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div></div></div></div>
+        </div>
+        <div class="embed-footer"><div style="display:flex;align-items:center;gap:6px;"><div class="pfcb" onclick="pfck(this)"></div><span class="pflbl">Do not show this again</span></div><button class="clm vp" style="width:auto;padding:8px 14px;font-size:12px;" id="e3a-claim">Claim to cart (0/4)</button></div>
+      </div>
+    </div>
+    <!-- Embed Mode B -->
+    <div class="ww">
+      <div class="wt">&nbsp;</div>
+      <div class="mpill vb">Mode B — Customer Choose</div>
+      <div class="embedw">
+        <div class="embed-head"><div><div class="embed-title">🎁 Choose your free gifts</div><div class="embed-sub">Pick up to 4 rewards</div></div><span class="embed-cnt" style="color:var(--b);" id="e3b-cnt">0/4</span></div>
+        <div class="embed-grid">
+          <div class="egc" id="e3b-sb"><div class="egi-wrap"><span>🏂</span></div><div class="eg-info"><div class="eg-name">Snowboard Pro X</div><div class="eg-price"><span class="eg-free">Free</span><span class="eg-orig">$299.99</span></div><div id="e3b-rows-sb"></div><div class="sl-row" style="margin-bottom:4px;"><div class="aa-ind" id="e3b-nd-sb"></div><div class="sl-sels"><select class="ds" style="font-size:11px;padding:5px 19px 5px 7px;" id="e3b-sb-c" onchange="B3.mark('e3b','sb')"><option value="">Color</option><option>Black</option><option>Purple</option></select><select class="ds" style="font-size:11px;padding:5px 19px 5px 7px;" id="e3b-sb-s" onchange="B3.mark('e3b','sb')"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><button class="eg-add-btn" id="e3b-btn-sb" onclick="B3.add('e3b','sb')">+ Add variant</button></div></div>
+          <div class="egc" id="e3b-jk"><div class="egi-wrap"><span>🧥</span></div><div class="eg-info"><div class="eg-name">Winter Jacket</div><div class="eg-price"><span class="eg-free">Free</span><span class="eg-orig">$189.99</span></div><div id="e3b-rows-jk"></div><div class="sl-row" style="margin-bottom:4px;"><div class="aa-ind" id="e3b-nd-jk"></div><div class="sl-sels"><select class="ds" style="font-size:11px;padding:5px 19px 5px 7px;" id="e3b-jk-c" onchange="B3.mark('e3b','jk')"><option value="">Color</option><option>Navy</option><option>Black</option></select><select class="ds" style="font-size:11px;padding:5px 19px 5px 7px;" id="e3b-jk-s" onchange="B3.mark('e3b','jk')"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><button class="eg-add-btn" id="e3b-btn-jk" onclick="B3.add('e3b','jk')">+ Add variant</button></div></div>
+        </div>
+        <div class="embed-footer"><div style="display:flex;align-items:center;gap:6px;"><div class="pfcb" onclick="pfck(this)"></div><span class="pflbl">Do not show this again</span></div><button class="clm vb" style="width:auto;padding:8px 14px;font-size:12px;" id="e3b-confirm">Confirm (0/4)</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 4 — GIFT DISCOUNT
+══════════════════════════════════════ -->
+<div>
+  <div class="section-head"><div class="section-num">4</div><div class="section-title">Gift Discount Widget</div><div class="section-div"></div></div>
+  <div class="widget-row">
+    <div class="ww">
+      <div class="sub-lbl">① Cart embed bar (shared)</div>
+      <div class="gd-bar-wrap">
+        <div class="gd-bar-inner"><div style="font-size:19px;">🎁</div><div class="gd-bar-info"><div class="gd-bar-title">2/3 gift selected</div><div class="gd-bar-sub">Add 1 more gift</div><div class="gd-bar-track"><div class="gd-bar-fill" style="width:66%"></div></div><div class="gd-bar-lbl">2 of 3 selected</div></div><button class="gd-bar-btn">Select gift</button></div>
+      </div>
+      <div style="height:8px;"></div>
+      <div class="mpill vp">Mode A — Fixed Quantity</div>
+      <div class="gd-shell">
+        <div class="pop-h"><div class="pop-icon vp">🎁</div><div><div class="pop-title">Choose your gift discount</div><div class="pop-sub">Select gifts to unlock your discount</div></div><button class="pop-close">×</button></div>
+        <div class="disc-strip"><span class="disc-badge">-20%</span>Select 3 gifts to get 20% off your order</div>
+        <div class="scroll">
+          <div class="gc" id="g4a-sb"><div class="gh"><div class="gi">🏂<div class="gbadge">×2</div></div><div class="gm"><div class="gn">Snowboard Pro X</div><div class="gp2"><span class="gfree">Free</span><span class="gorig">$299.99</span></div></div><span class="gsel" id="g4a-sel-sb">0/2</span></div><div class="gdiv"></div><div class="stog"><span class="stog-l">Same variant for all slots</span><div class="sw-pair"><span class="swtx" id="g4a-swt-sb">Off</span><div class="sw" id="g4a-sw-sb" onclick="A4.sameToggle('g4a','sb',2)"></div></div></div><div class="sl-wrap" id="g4a-slots-sb"><div class="sl-row"><div class="sl-ind" id="g4a-ind-sb-0"></div><div class="sl-sels"><select class="ds" id="g4a-sb-0-c" onchange="A4.chg('g4a','sb',0)"><option value="">Color</option><option>Black</option><option>Purple</option></select><select class="ds" id="g4a-sb-0-s" onchange="A4.chg('g4a','sb',0)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><div class="sl-row" id="g4a-row-sb-1"><div class="sl-ind" id="g4a-ind-sb-1"></div><div class="sl-sels"><select class="ds" id="g4a-sb-1-c" onchange="A4.chg('g4a','sb',1)"><option value="">Color</option><option>Black</option><option>Purple</option></select><select class="ds" id="g4a-sb-1-s" onchange="A4.chg('g4a','sb',1)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div></div></div>
+          <div class="gc" id="g4a-jk"><div class="gh"><div class="gi">🧥<div class="gbadge">×1</div></div><div class="gm"><div class="gn">Winter Jacket</div><div class="gp2"><span class="gfree">Free</span><span class="gorig">$189.99</span></div></div><span class="gsel" id="g4a-sel-jk">0/1</span></div><div class="gdiv"></div><div class="sl-wrap" id="g4a-slots-jk" style="padding-top:9px;"><div class="sl-row"><div class="sl-ind" id="g4a-ind-jk-0"></div><div class="sl-sels"><select class="ds" id="g4a-jk-0-c" onchange="A4.chg('g4a','jk',0)"><option value="">Color</option><option>Navy</option><option>Black</option></select><select class="ds" id="g4a-jk-0-s" onchange="A4.chg('g4a','jk',0)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div></div></div>
+        </div>
+        <div class="pf"><div class="pftog"><div class="pfcb" onclick="pfck(this)"></div><span class="pflbl">Do not show this again</span></div><button class="clm vp" id="g4a-claim">Claim offer (0/3)</button></div>
+      </div>
+    </div>
+    <div class="ww">
+      <div class="sub-lbl">&nbsp;</div>
+      <div class="mpill vb">Mode B — Customer Choose</div>
+      <div class="gd-shell">
+        <div class="pop-h"><div class="pop-icon vb">🎁</div><div><div class="pop-title">Choose your gift discount</div><div class="pop-sub">Choose up to 4 gifts to unlock -15%</div></div><button class="pop-close">×</button></div>
+        <div class="disc-strip"><span class="disc-badge">-15%</span>Select 4 gifts to get 15% off your order</div>
+        <div class="scroll">
+          <div class="gc" id="g4b-sb"><div class="gh"><div class="gi">🏂</div><div class="gm"><div class="gn">Snowboard Pro X</div><div class="gp2"><span class="gfree">Free</span><span class="gorig">$299.99</span></div></div></div><div id="g4b-rows-sb"></div><div class="aa"><div class="aa-row"><div class="aa-ind" id="g4b-nd-sb"></div><div class="aa-sels" style="flex:1;"><select class="ds" id="g4b-sb-c" onchange="B4.mark('g4b','sb')"><option value="">Color</option><option>Black</option><option>Purple</option></select><select class="ds" id="g4b-sb-s" onchange="B4.mark('g4b','sb')"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><div><button class="ba" id="g4b-btn-sb" onclick="B4.add('g4b','sb')">Add variant</button></div></div></div>
+          <div class="gc" id="g4b-jk"><div class="gh"><div class="gi">🧥</div><div class="gm"><div class="gn">Winter Jacket</div><div class="gp2"><span class="gfree">Free</span><span class="gorig">$189.99</span></div></div></div><div id="g4b-rows-jk"></div><div class="aa"><div class="aa-row"><div class="aa-ind" id="g4b-nd-jk"></div><div class="aa-sels" style="flex:1;"><select class="ds" id="g4b-jk-c" onchange="B4.mark('g4b','jk')"><option value="">Color</option><option>Navy</option><option>Black</option></select><select class="ds" id="g4b-jk-s" onchange="B4.mark('g4b','jk')"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><div><button class="ba" id="g4b-btn-jk" onclick="B4.add('g4b','jk')">Add variant</button></div></div></div>
+        </div>
+        <div class="pf"><div class="pftog"><div class="pfcb" onclick="pfck(this)"></div><span class="pflbl">Do not show this again</span></div><button class="clm vb" id="g4b-confirm">Confirm (0/4)</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 5 — TODAY OFFER
+══════════════════════════════════════ -->
+<div>
+  <div class="section-head"><div class="section-num">5</div><div class="section-title">Today Offer Widget</div><div class="section-div"></div></div>
+  <div class="widget-row">
+    <div class="ww">
+      <div class="mpill vp" style="display:inline-block;">Mode A + Mode B — in same panel</div>
+      <div style="position:relative;display:inline-block;">
+        <div class="to-panel">
+          <div class="to-head"><span class="to-head-icon">🎁</span><span class="to-head-title">Today's offers</span><button class="to-close">×</button></div>
+          <div style="max-height:480px;overflow-y:auto;">
+            <!-- Offer 1: Mode A -->
+            <div class="to-offer">
+              <div class="to-offer-top"><div><div class="to-name">Free Gift For Order Above $50</div><div class="to-sub">Travel Size (10ml)</div><div class="to-timer">● 16:30:32</div></div><span class="to-badge-free">FREE</span></div>
+              <div class="to-claim-row"><button class="to-claim-btn">Claim 0/2 gift</button><span class="to-cnt" id="t5a-cnt">0/2</span></div>
+              <div class="cgc" id="t5a-sb">
+                <div class="cgh"><div class="cgi">🏂<div class="cgbadge">×2</div></div><div class="gm" style="flex:1;min-width:0;"><div class="gn" style="font-size:12px;">Snowboard Pro X</div><div class="gp2"><span class="gfree" style="font-size:11px;">Free</span><span class="gorig" style="font-size:11px;">$299.99</span></div></div><span class="cgsel" id="t5a-sel-sb">0/2</span></div>
+                <div class="cgdiv"></div>
+                <div class="cg-stog"><span class="cg-stog-l">Same variant for all</span><div class="sw-pair"><span class="swtx" style="font-size:10px;" id="t5a-swt-sb">Off</span><div class="sw" style="width:27px;height:15px;" id="t5a-sw-sb" onclick="A5.sameToggle('t5a','sb',2)"></div></div></div>
+                <div class="cg-slots" id="t5a-slots-sb"><div class="cg-srow"><div class="cg-sind" id="t5a-ind-sb-0"></div><div class="cg-ssels"><select class="cds" id="t5a-sb-0-c" onchange="A5.chg('t5a','sb',0)"><option value="">Color</option><option>Black</option><option>Purple</option></select><select class="cds" id="t5a-sb-0-s" onchange="A5.chg('t5a','sb',0)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><div class="cg-srow" id="t5a-row-sb-1"><div class="cg-sind" id="t5a-ind-sb-1"></div><div class="cg-ssels"><select class="cds" id="t5a-sb-1-c" onchange="A5.chg('t5a','sb',1)"><option value="">Color</option><option>Black</option><option>Purple</option></select><select class="cds" id="t5a-sb-1-s" onchange="A5.chg('t5a','sb',1)"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div></div>
+              </div>
+            </div>
+            <!-- Offer 2: Mode B -->
+            <div class="to-offer">
+              <div class="to-offer-top"><div><div class="to-name">Free Gift For Order Above $50</div><div class="to-sub">Choose up to 3</div><div class="to-timer">● 16:30:32</div></div><span class="to-badge-free">FREE</span></div>
+              <div class="to-claim-row"><button class="to-claim-btn">Confirm gift</button><span class="to-cnt" id="t5b-cnt">0/3</span></div>
+              <div class="cgc" id="t5b-jk">
+                <div class="cgh"><div class="cgi">🧥</div><div class="gm" style="flex:1;min-width:0;"><div class="gn" style="font-size:12px;">Winter Jacket</div><div class="gp2"><span class="gfree" style="font-size:11px;">Free</span><span class="gorig" style="font-size:11px;">$189.99</span></div></div></div>
+                <div id="t5b-rows-jk"></div>
+                <div class="caa"><div class="caa-row"><div class="caa-ind" id="t5b-nd-jk"></div><div class="caa-sels" style="flex:1;"><select class="cds" id="t5b-jk-c" onchange="B5.mark('t5b','jk')"><option value="">Color</option><option>Navy</option><option>Black</option><option>Olive</option></select><select class="cds" id="t5b-jk-s" onchange="B5.mark('t5b','jk')"><option value="">Size</option><option>S</option><option>M</option><option>L</option></select></div></div><div><button class="cba" id="t5b-btn-jk" onclick="B5.add('t5b','jk')">Add variant</button></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="to-tab">←&nbsp;Today's offers</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SECTION 6 — VOLUME DISCOUNT
+══════════════════════════════════════ -->
+<div>
+  <div class="section-head"><div class="section-num">6</div><div class="section-title">Volume Discount Widget</div><div class="section-div"></div></div>
+  <div class="widget-row">
+    <!-- VD Mode A -->
+    <div class="ww">
+      <div class="wt">Volume Discount</div>
+      <div class="mpill vp">Mode A — Fixed Quantity</div>
+      <div class="vdw">
+        <div class="vd-head"><div class="vd-title">Buy more Save more</div></div>
+        <div class="vd-tier"><div class="vd-th"><span class="vd-tlbl">BUY 1</span><span class="vd-tprice vp">50,000 VND</span></div></div>
+        <div class="vd-tier act-p" style="margin-bottom:12px;">
+          <div class="vd-th act-p"><span class="vd-tlbl">BUY 2</span><span class="vd-tprice vp">90,000 VND</span><span class="vd-tbadge vp">🎁 ×4</span></div>
+          <div class="vd-gift-sec">
+            <div class="vd-gift-lbl">🎁 Free gifts for this tier</div>
+            <div class="cgc" id="v6a-gc"><div class="cgh"><div class="cgi">🎟️<div class="cgbadge">×2</div></div><div class="gm" style="flex:1;min-width:0;"><div class="gn" style="font-size:12px;">Gift Card – $50</div><div class="gp2"><span class="gfree" style="font-size:11px;">Free</span><span class="gorig" style="font-size:11px;">50,000đ</span></div></div><span class="cgsel" id="v6a-sel-gc">0/2</span></div><div class="cgdiv"></div><div class="cg-stog"><span class="cg-stog-l">Same variant for all</span><div class="sw-pair"><span class="swtx" style="font-size:10px;" id="v6a-swt-gc">Off</span><div class="sw" style="width:27px;height:15px;" id="v6a-sw-gc" onclick="A6.sameToggle('v6a','gc',2)"></div></div></div><div class="cg-slots" id="v6a-slots-gc"><div class="cg-srow"><div class="cg-sind" id="v6a-ind-gc-0"></div><div class="cg-ssels"><select class="cds" id="v6a-gc-0-c" onchange="A6.chg('v6a','gc',0)"><option value="">Color</option><option>Gold</option><option>Silver</option></select><select class="cds" id="v6a-gc-0-t" onchange="A6.chg('v6a','gc',0)"><option value="">Type</option><option>Physical</option><option>Digital</option></select></div></div><div class="cg-srow" id="v6a-row-gc-1"><div class="cg-sind" id="v6a-ind-gc-1"></div><div class="cg-ssels"><select class="cds" id="v6a-gc-1-c" onchange="A6.chg('v6a','gc',1)"><option value="">Color</option><option>Gold</option><option>Silver</option></select><select class="cds" id="v6a-gc-1-t" onchange="A6.chg('v6a','gc',1)"><option value="">Type</option><option>Physical</option><option>Digital</option></select></div></div></div></div>
+            <div class="cgc" id="v6a-wax"><div class="cgh"><div class="cgi">🟡<div class="cgbadge">×2</div></div><div class="gm" style="flex:1;min-width:0;"><div class="gn" style="font-size:12px;">Ski Wax Special</div><div class="gp2"><span class="gfree" style="font-size:11px;">Free</span><span class="gorig" style="font-size:11px;">25,000đ</span></div></div><span class="cgsel" id="v6a-sel-wax">0/2</span></div><div class="cgdiv"></div><div class="cg-stog"><span class="cg-stog-l">Same variant for all</span><div class="sw-pair"><span class="swtx" style="font-size:10px;" id="v6a-swt-wax">Off</span><div class="sw" style="width:27px;height:15px;" id="v6a-sw-wax" onclick="A6.sameToggle('v6a','wax',2)"></div></div></div><div class="cg-slots" id="v6a-slots-wax"><div class="cg-srow"><div class="cg-sind" id="v6a-ind-wax-0"></div><div class="cg-ssels"><select class="cds" id="v6a-wax-0-c" onchange="A6.chg('v6a','wax',0)"><option value="">Type</option><option>Regular</option><option>Special</option><option>Sample</option></select><select class="cds" id="v6a-wax-0-t" onchange="A6.chg('v6a','wax',0)"><option value="">Size</option><option>10ml</option><option>30ml</option></select></div></div><div class="cg-srow" id="v6a-row-wax-1"><div class="cg-sind" id="v6a-ind-wax-1"></div><div class="cg-ssels"><select class="cds" id="v6a-wax-1-c" onchange="A6.chg('v6a','wax',1)"><option value="">Type</option><option>Regular</option><option>Special</option><option>Sample</option></select><select class="cds" id="v6a-wax-1-t" onchange="A6.chg('v6a','wax',1)"><option value="">Size</option><option>10ml</option><option>30ml</option></select></div></div></div></div>
+          </div>
+        </div>
+        <div class="vd-footer"><div style="display:flex;align-items:center;gap:6px;"><div class="pfcb" onclick="pfck(this)"></div><span class="pflbl">Do not show this again</span></div><button class="clm vp" style="width:auto;padding:8px 14px;font-size:12px;" id="v6a-claim">Claim to cart (0/4)</button></div>
+      </div>
+    </div>
+    <!-- VD Mode B -->
+    <div class="ww">
+      <div class="wt">&nbsp;</div>
+      <div class="mpill vb">Mode B — Customer Choose</div>
+      <div class="vdw">
+        <div class="vd-head"><div class="vd-title">Buy more Save more</div></div>
+        <div class="vd-tier"><div class="vd-th"><span class="vd-tlbl">BUY 1</span><span class="vd-tprice vb">50,000 VND</span></div></div>
+        <div class="vd-tier act-b" style="margin-bottom:12px;">
+          <div class="vd-th act-b"><span class="vd-tlbl">BUY 2</span><span class="vd-tprice vb">90,000 VND</span><span class="vd-tbadge vb">🎁 Choose 3</span></div>
+          <div class="vd-gift-sec">
+            <div class="vd-gift-lbl">🎁 Choose up to 3 free gifts</div>
+            <div class="cgc" id="v6b-gc"><div class="cgh"><div class="cgi">🎟️</div><div class="gm" style="flex:1;min-width:0;"><div class="gn" style="font-size:12px;">Gift Card – $50</div><div class="gp2"><span class="gfree" style="font-size:11px;">Free</span><span class="gorig" style="font-size:11px;">50,000đ</span></div></div></div><div id="v6b-rows-gc"></div><div class="caa"><div class="caa-row"><div class="caa-ind" id="v6b-nd-gc"></div><div class="caa-sels" style="flex:1;"><select class="cds" id="v6b-gc-c" onchange="B6.mark('v6b','gc')"><option value="">Color</option><option>Gold</option><option>Silver</option></select><select class="cds" id="v6b-gc-t" onchange="B6.mark('v6b','gc')"><option value="">Type</option><option>Physical</option><option>Digital</option></select></div></div><div><button class="cba" id="v6b-btn-gc" onclick="B6.add('v6b','gc')">Add variant</button></div></div></div>
+            <div class="cgc" id="v6b-wax"><div class="cgh"><div class="cgi">🟡</div><div class="gm" style="flex:1;min-width:0;"><div class="gn" style="font-size:12px;">Ski Wax Special</div><div class="gp2"><span class="gfree" style="font-size:11px;">Free</span><span class="gorig" style="font-size:11px;">25,000đ</span></div></div></div><div id="v6b-rows-wax"></div><div class="caa"><div class="caa-row"><div class="caa-ind" id="v6b-nd-wax"></div><div class="caa-sels" style="flex:1;"><select class="cds" id="v6b-wax-c" onchange="B6.mark('v6b','wax')"><option value="">Type</option><option>Regular</option><option>Special</option><option>Sample</option></select><select class="cds" id="v6b-wax-t" onchange="B6.mark('v6b','wax')"><option value="">Size</option><option>10ml</option><option>30ml</option></select></div></div><div><button class="cba" id="v6b-btn-wax" onclick="B6.add('v6b','wax')">Add variant</button></div></div></div>
+          </div>
+        </div>
+        <div class="vd-footer"><div style="display:flex;align-items:center;gap:6px;"><div class="pfcb" onclick="pfck(this)"></div><span class="pflbl">Do not show this again</span></div><button class="clm vb" style="width:auto;padding:8px 14px;font-size:12px;" id="v6b-confirm">Confirm (0/3)</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /canvas -->
+
+<script>
+function pfck(el){const on=el.classList.toggle('ck');el.textContent=on?'✓':'';}
+function setI(id,d,p){const el=document.getElementById(id);if(!el)return;el.classList.remove('p','d');if(d)el.classList.add('d');else if(p)el.classList.add('p');}
+
+// ── MODE A FACTORY ──
+function makeA(selC,indC,gselC){
+  const st={},same={};
+  return{
+    init(pfx,prod,n){const k=`${pfx}-${prod}`;st[k]=Array.from({length:n},()=>({c:'',s:''}));same[k]=false;},
+    sameToggle(pfx,prod,n){
+      const k=`${pfx}-${prod}`;same[k]=!same[k];const on=same[k];
+      const sw=document.getElementById(`${pfx}-sw-${prod}`);const swt=document.getElementById(`${pfx}-swt-${prod}`);
+      if(sw)sw.classList.toggle('on',on);if(swt){swt.classList.toggle('on',on);swt.textContent=on?'On':'Off';}
+      for(let i=1;i<n;i++){const r=document.getElementById(`${pfx}-row-${prod}-${i}`);if(r)r.style.display=on?'none':'flex';}
+      if(on){for(let i=1;i<n;i++){st[k][i]={...st[k][0]};setI(`${pfx}-ind-${prod}-${i}`,!!st[k][0].c&&!!st[k][0].s,false);}}
+      else{for(let i=1;i<n;i++){st[k][i]={c:'',s:''};setI(`${pfx}-ind-${prod}-${i}`,false,false);}}
+      this.ref(pfx,prod);
+    },
+    chg(pfx,prod,slot){
+      const k=`${pfx}-${prod}`;const c=document.getElementById(`${pfx}-${prod}-${slot}-c`);const s=document.getElementById(`${pfx}-${prod}-${slot}-s`)||document.getElementById(`${pfx}-${prod}-${slot}-t`);
+      if(!st[k])return;st[k][slot]={c:c?c.value:'',s:s?s.value:''};
+      if(c)c.classList.toggle('fp',!!c.value);if(s)s.classList.toggle('fp',!!s.value);
+      const d=!!st[k][slot].c&&!!st[k][slot].s;const p=!!st[k][slot].c||!!st[k][slot].s;
+      setI(`${pfx}-ind-${prod}-${slot}`,d,p);
+      if(same[k]&&slot===0){const n=st[k].length;for(let i=1;i<n;i++){st[k][i]={...st[k][0]};setI(`${pfx}-ind-${prod}-${i}`,d,p);}}
+      this.ref(pfx,prod);
+    },
+    done(pfx,prod,i){const k=`${pfx}-${prod}`;return st[k]&&st[k][i]&&!!st[k][i].c&&!!st[k][i].s;},
+    ref(pfx,prod){
+      const k=`${pfx}-${prod}`;if(!st[k])return;
+      const tot=st[k].length;const dn=st[k].filter((_,i)=>this.done(pfx,prod,i)).length;
+      // update sel badge
+      const sel=document.getElementById(`${pfx}-sel-${prod}`);
+      if(sel){sel.textContent=`${dn}/${tot}`;sel.className=gselC+(dn===tot?' dp':dn>0?' sp':'');}
+      // update embed sel badge
+      const sb=document.getElementById(`${pfx}-sbadge-${prod}`);
+      if(sb){sb.textContent=`${dn}/${tot}`;sb.className='eg-sel-badge'+(dn===tot?' vg':' vp');}
+      // cgsel
+      const cs=document.getElementById(`${pfx}-sel-${prod}`);
+      // card border
+      const card=document.getElementById(`${pfx}-${prod}`)||document.getElementById(`${pfx}-gc-${prod}`);
+      if(card){card.classList.remove('sp','dp');if(dn===tot)card.classList.add('dp');else if(dn>0)card.classList.add('sp');}
+      // global claim
+      let gt=0,gd=0;
+      Object.keys(st).filter(kk=>kk.startsWith(pfx+'-')).forEach(kk=>{const pr=kk.replace(pfx+'-','');gt+=st[kk].length;st[kk].forEach((_,i)=>{if(this.done(pfx,pr,i))gd++;});});
+      const cl=document.getElementById(`${pfx}-claim`);if(cl)cl.textContent=`Claim to cart (${gd}/${gt})`;
+      // cnt
+      const cnt=document.getElementById(`${pfx}-cnt`);if(cnt)cnt.textContent=`${gd}/${gt}`;
+      // embed cnt
+      const ec=document.getElementById(`${pfx}-cnt`);if(ec)ec.textContent=`Selected ${gd}/${gt}`;
+    }
+  };
+}
+
+// ── MODE B FACTORY ──
+function makeB(MAX,rFn,stepFn,removeFn){
+  const rows={};let id=0;
+  const tot=(pfx)=>Object.keys(rows).filter(k=>k.startsWith(pfx+'-')).reduce((s,k)=>s+rows[k].reduce((a,r)=>a+r.qty,0),0);
+  const self={
+    mark(pfx,prod){
+      const c=document.getElementById(`${pfx}-${prod}-c`);const s=document.getElementById(`${pfx}-${prod}-s`)||document.getElementById(`${pfx}-${prod}-t`);
+      if(c)c.classList.toggle('fb',!!c.value);if(s)s.classList.toggle('fb',!!s.value);
+      const nd=document.getElementById(`${pfx}-nd-${prod}`);if(nd){const b=c&&s&&c.value&&s.value;const a=(c&&c.value)||(s&&s.value);nd.classList.remove('p','d');if(b)nd.classList.add('d');else if(a)nd.classList.add('p');}
+    },
+    add(pfx,prod){
+      const c=document.getElementById(`${pfx}-${prod}-c`);const s=document.getElementById(`${pfx}-${prod}-s`)||document.getElementById(`${pfx}-${prod}-t`);
+      if(!c.value||!s.value){[c,s].forEach(el=>{if(el&&!el.value){el.style.borderColor='#FCA5A5';setTimeout(()=>el.style.borderColor='',1400);}});return;}
+      if(tot(pfx)>=MAX)return;
+      const key=`${pfx}-${prod}`;if(!rows[key])rows[key]=[];
+      const rid=`r${id++}`;rows[key].push({id:rid,label:`${c.value} / ${s.value}`,qty:1});
+      c.value='';s.value='';c.classList.remove('fb');s.classList.remove('fb');
+      const nd=document.getElementById(`${pfx}-nd-${prod}`);if(nd)nd.classList.remove('p','d');
+      this.render(pfx,prod);this.gref(pfx);
+    },
+    render(pfx,prod){
+      const key=`${pfx}-${prod}`;const rs=rows[key]||[];const cont=document.getElementById(`${pfx}-rows-${prod}`);if(!cont)return;
+      if(!rs.length){cont.innerHTML='';const card=document.getElementById(`${pfx}-${prod}`);if(card)card.classList.remove('sb');return;}
+      cont.innerHTML=rFn(rs,pfx,prod);
+      const card=document.getElementById(`${pfx}-${prod}`);if(card)card.classList.add('sb');
+    },
+    step(pfx,prod,idx,d){
+      const key=`${pfx}-${prod}`;const r=(rows[key]||[])[idx];if(!r)return;
+      if(d>0&&tot(pfx)>=MAX)return;if(d<0&&r.qty<=1){self.remove(pfx,prod,idx);return;}
+      r.qty+=d;const el=document.getElementById(`bq-${r.id}`);if(el)el.textContent=r.qty;self.gref(pfx);
+    },
+    remove(pfx,prod,idx){const key=`${pfx}-${prod}`;if(rows[key])rows[key].splice(idx,1);self.render(pfx,prod);self.gref(pfx);},
+    gref(pfx){
+      const t=tot(pfx);const atCap=t>=MAX;
+      document.querySelectorAll(`[id^="${pfx}-btn-"]`).forEach(btn=>btn.disabled=atCap);
+      const conf=document.getElementById(`${pfx}-confirm`);if(conf)conf.textContent=`Confirm (${t}/${MAX})`;
+      const cnt=document.getElementById(`${pfx}-cnt`);if(cnt)cnt.textContent=`${t}/${MAX}`;
+    }
+  };
+  return self;
+}
+
+// render templates
+const stdR=(rs,pfx,prod)=>`<div class="cl">${rs.map((r,i)=>`<div class="cr"><div class="cdot"></div><span class="cn">${r.label}<span class="cfr">·Free</span></span><div class="sp2"><button class="sb2" onclick="B${pfx.replace(/\D/g,'')}.step('${pfx}','${prod}',${i},-1)">−</button><div class="sv2" id="bq-${r.id}">${r.qty}</div><button class="sb2" onclick="B${pfx.replace(/\D/g,'')}.step('${pfx}','${prod}',${i},1)">+</button></div><button class="rb" onclick="B${pfx.replace(/\D/g,'')}.remove('${pfx}','${prod}',${i})">✕</button></div>`).join('')}</div>`;
+const cmpR=(ins)=>(rs,pfx,prod)=>`<div class="ccl">${rs.map((r,i)=>`<div class="ccr"><div class="ccdot"></div><span class="ccn">${r.label}<span class="ccfr">·Free</span></span><div class="csp"><button class="csb" onclick="${ins}.step('${pfx}','${prod}',${i},-1)">−</button><div class="csv" id="bq-${r.id}">${r.qty}</div><button class="csb" onclick="${ins}.step('${pfx}','${prod}',${i},1)">+</button></div><button class="crb" onclick="${ins}.remove('${pfx}','${prod}',${i})">✕</button></div>`).join('')}</div>`;
+const egR=(rs,pfx,prod)=>`<div class="eg-conf">${rs.map((r,i)=>`<div class="eg-cr"><div class="eg-cdot"></div><span class="eg-cn">${r.label}</span><div class="eg-sp"><button class="eg-sb" onclick="B3.step('${pfx}','${prod}',${i},-1)">−</button><div class="eg-sv" id="bq-${r.id}">${r.qty}</div><button class="eg-sb" onclick="B3.step('${pfx}','${prod}',${i},1)">+</button></div><button class="eg-rb" onclick="B3.remove('${pfx}','${prod}',${i})">✕</button></div>`).join('')}</div>`;
+
+// ── INSTANCES ──
+const A1=makeA('gsel','sl-ind','gsel');
+const A2=makeA('gsel','sl-ind','gsel');
+const A3=makeA('gsel','sl-ind','gsel');
+const A4=makeA('gsel','sl-ind','gsel');
+const A5=makeA('cgsel','cg-sind','cgsel');
+const A6=makeA('cgsel','cg-sind','cgsel');
+
+const B1=makeB(6,stdR);
+const B2=makeB(4,stdR);
+const B3=makeB(4,egR);
+const B4=makeB(4,stdR);
+const B5=makeB(3,cmpR('B5'));
+const B6=makeB(3,cmpR('B6'));
+
+// init Mode A
+A1.init('p1a','sb',2);A1.init('p1a','gc',3);
+A2.init('pb2a','sb',2);A2.init('pb2a','jk',1);
+A3.init('e3a','sb',2);A3.init('e3a','jk',2);
+A4.init('g4a','sb',2);A4.init('g4a','jk',1);
+A5.init('t5a','sb',2);
+A6.init('v6a','gc',2);A6.init('v6a','wax',2);
+</script>
+</body>
+</html>
